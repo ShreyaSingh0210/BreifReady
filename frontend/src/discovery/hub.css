@@ -160,3 +160,154 @@
 .enlarged .mock span {
   font-size: 3cqw;
 }
+.desk {
+  width: min(95%, 1280px);
+  margin: 32px auto;
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  gap: 36px;
+}
+.desk main.hub,
+.setupDesk main.hub {
+  width: 100%;
+  padding: 0;
+  min-width: 0;
+  margin: 0 auto;
+}
+.setupDesk {
+  max-width: 730px;
+  margin: 4vh auto;
+  padding: 16px;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-right: 1px solid var(--line);
+  padding-right: 18px;
+}
+.rail button {
+  justify-content: flex-start;
+  gap: 12px;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+  min-height: 46px;
+}
+.rail button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: var(--line);
+}
+.member,
+.metrics,
+.welcome,
+.searchProjects {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.member {
+  margin: 12px 6px 26px;
+  overflow-wrap: anywhere;
+}
+.member b {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 28px 0;
+}
+.metrics > div {
+  position: relative;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.metrics b {
+  display: block;
+  font: 700 32px var(--heading);
+  margin-top: 14px;
+}
+.metrics svg,
+.eyebrow,
+.hub summary svg,
+.searchProjects svg {
+  color: var(--accent);
+}
+.metrics button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border: none;
+  background: none;
+}
+.welcome .sheets {
+  width: 38%;
+  flex-shrink: 0;
+}
+.hub summary svg {
+  display: inline-block;
+  margin-right: 12px;
+}
+.thread > div:not(.actions) {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.thread > div p {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 14px;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+main.hub:not(.desk main) {
+  width: min(94%, 1150px);
+}
+.hub ol {
+  list-style: decimal;
+  padding: 22px;
+}
+.hub .panel input[type="checkbox"] {
+  margin-right: 10px;
+}
+@media (max-width: 950px) {
+  .desk {
+    display: block;
+    width: 92%;
+    margin: 14px auto;
+  }
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: none;
+    padding: 0;
+    margin-bottom: 22px;
+  }
+  .rail button {
+    font-size: 13px;
+    padding: 6px;
+    gap: 6px;
+  }
+  .member,
+  .welcome .sheets {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metrics > div {
+    padding: 12px;
+  }
+}

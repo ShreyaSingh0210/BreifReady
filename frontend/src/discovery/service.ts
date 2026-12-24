@@ -1,7 +1,7 @@
 import type { Project } from "../types/project";
 import type { Draft } from "../store/projectStore";
 export type Snapshot = {
-  text?:string;
+  text?: string;
   project?: Project;
   draft?: Draft;
   business: string;

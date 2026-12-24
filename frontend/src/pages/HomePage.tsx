@@ -7,7 +7,9 @@ import { useProject, submit, reset } from "../store/projectStore";
 import AnalysisPage from "./AnalysisPage";
 import BriefPage from "./BriefPage";
 import ReviewControls from "../components/analysis/ReviewControls";
-export default function HomePage() {
+export default function HomePage({
+  embedded = false,
+}: { embedded?: boolean } = {}) {
   const { project, busy, error, draft, showBrief, preview, reply, previous } =
     useProject();
   useEffect(() => {
@@ -22,20 +24,22 @@ export default function HomePage() {
     <>
       {!project ? (
         <>
-          <div className="intro">
-            <div>
-              <h1>
-                Turn information
-                <br />
-                into <em>understanding.</em>
-              </h1>
-              <p>
-                Find requirements, check the evidence and turn a client’s
-                request into a clear project brief.
-              </p>
+          {!embedded && (
+            <div className="intro">
+              <div>
+                <h1>
+                  Turn information
+                  <br />
+                  into <em>understanding.</em>
+                </h1>
+                <p>
+                  Find requirements, check the evidence and turn a client’s
+                  request into a clear project brief.
+                </p>
+              </div>
+              <BriefIllustration />
             </div>
-            <BriefIllustration />
-          </div>
+          )}
           <RequestInput />
         </>
       ) : (
@@ -132,8 +136,8 @@ export default function HomePage() {
           <p>
             Live analysis may send text to external AI services. Demo mode uses
             the sample without a model call. Browser storage keeps the theme and
-            demo workspace name. Account projects and saved conversations
-            remain on the server according to your workspace settings.
+            demo workspace name. Account projects and saved conversations remain
+            on the server according to your workspace settings.
           </p>
         </InfoDialog>
       </footer>

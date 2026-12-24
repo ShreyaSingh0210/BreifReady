@@ -1,11 +1,7 @@
 import logging
+import os
+from pathlib import Path
 from time import perf_counter
-
-from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
 from app.core.request_limits import RequestLimits, error
@@ -15,6 +11,12 @@ from app.schemas.project import ErrorResponse
 from app.services.hosted import configured_adapters
 from app.services.inference import Failure, current
 from app.services.sequential import Sequential
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 app = FastAPI(title="BriefReady")
 app.state.adapters = configured_adapters(settings)
@@ -57,7 +59,8 @@ app.add_middleware(
     expose_headers=["X-Max-Request-Length"],
 )
 app.include_router(router)
-app.include_router(private.router)
+if not (private.production and not os.getenv("DATABASE_URL")):
+    app.include_router(private.router)
 app.include_router(review.router)
 app.include_router(brief.router)
 app.include_router(reply.router)
@@ -92,3 +95,11 @@ async def http_error(request, exc):
             exc.status_code, "Invalid HTTP request."
         ),
     )
+
+
+# Optional same-origin public build.
+
+
+site = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if private.production and site.is_dir():
+    app.mount("/", StaticFiles(directory=site, html=True))

@@ -35,7 +35,7 @@ export default function Entry() {
     [code, enter] = useState(""),
     [busy, wait] = useState(false);
   useEffect(() => {
-    if (!active)
+    if (!active && import.meta.env.VITE_PUBLIC_DEMO !== "1")
       void load()
         .then(setAccount)
         .catch(() => {});
@@ -66,7 +66,16 @@ export default function Entry() {
         <App />
       </Workspace.Provider>
     );
-  if (step === "intro") return <Opening next={() => move("login")} />;
+  if (step === "intro")
+    return (
+      <Opening
+        next={() =>
+          import.meta.env.VITE_PUBLIC_DEMO === "1"
+            ? activate("Public demo")
+            : move("login")
+        }
+      />
+    );
   const register = step === "register",
     reset = step === "reset",
     workspace = step === "workspace";

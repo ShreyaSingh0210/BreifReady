@@ -1,19 +1,30 @@
 import { useState } from "react";
 import Logo from "../components/layout/Logo";
 import { api, describe, type Form } from "./service";
-import {CakeSlice,Utensils,Shirt,GraduationCap,House,Camera,Building2,HeartPulse,Scissors,Store} from "lucide-react";
-const industries:Record<string,[typeof Store,string,string,string]>={
- Bakery:[CakeSlice,"Flavours","Custom orders","Order a cake"],
- Restaurant:[Utensils,"Menu","Our kitchen","Plan a visit"],
- Fashion:[Shirt,"Collections","Size guide","Shop the edit"],
- Education:[GraduationCap,"Courses","Admissions","Find a course"],
- "Real estate":[House,"Properties","Agents","View listings"],
- Photography:[Camera,"Galleries","About","View portfolio"],
- Architecture:[Building2,"Projects","Practice","Explore projects"],
- Healthcare:[HeartPulse,"Services","Team","Contact the clinic"],
- Salon:[Scissors,"Treatments","Stylists","Explore services"],
- "General business":[Store,"Services","About","Get in touch"]
-}
+import {
+  CakeSlice,
+  Utensils,
+  Shirt,
+  GraduationCap,
+  House,
+  Camera,
+  Building2,
+  HeartPulse,
+  Scissors,
+  Store,
+} from "lucide-react";
+const industries: Record<string, [typeof Store, string, string, string]> = {
+  Bakery: [CakeSlice, "Flavours", "Custom orders", "Order a cake"],
+  Restaurant: [Utensils, "Menu", "Our kitchen", "Plan a visit"],
+  Fashion: [Shirt, "Collections", "Size guide", "Shop the edit"],
+  Education: [GraduationCap, "Courses", "Admissions", "Find a course"],
+  "Real estate": [House, "Properties", "Agents", "View listings"],
+  Photography: [Camera, "Galleries", "About", "View portfolio"],
+  Architecture: [Building2, "Projects", "Practice", "Explore projects"],
+  Healthcare: [HeartPulse, "Services", "Team", "Contact the clinic"],
+  Salon: [Scissors, "Treatments", "Stylists", "Explore services"],
+  "General business": [Store, "Services", "About", "Get in touch"],
+};
 export function Concepts({
   form,
   choices,
@@ -25,7 +36,8 @@ export function Concepts({
 }) {
   const [large, expand] = useState(""),
     [hide, skip] = useState<string[]>([]);
-  const [Icon,first,second,cta]=industries[form.industry]||industries["General business"]
+  const [Icon, first, second, cta] =
+    industries[form.industry] || industries["General business"];
   return (
     <>
       <div className="concepts">
@@ -39,10 +51,16 @@ export function Concepts({
                 aria-label={"Enlarge " + style}
                 aria-pressed={large === style}
               >
-                <span>{form.client}　 ·　 {first}　 {second}</span>
+                <span>
+                  {form.client}　 ·　 {first}　 {second}
+                </span>
                 <strong>{form.product}</strong>
                 <div className="motif">
-                  <i /><i><Icon aria-hidden="true"/></i><i />
+                  <i />
+                  <i>
+                    <Icon aria-hidden="true" />
+                  </i>
+                  <i />
                 </div>
                 <span>{cta} →</span>
               </button>
@@ -117,13 +135,18 @@ export default function Portal({ token }: { token: string }) {
   const initial = qs
     .filter((q) => !q.when)
     .sort((a, b) => Number(b.id === "gate") - Number(a.id === "gate"));
-  const groups = []
-  const count=Math.ceil(initial.length/5)
-  for(let i=0;i<count;i++){
-    groups.push(initial.slice(Math.ceil(i*initial.length/count),Math.ceil((i+1)*initial.length/count)))
+  const groups = [];
+  const count = Math.ceil(initial.length / 5);
+  for (let i = 0; i < count; i++) {
+    groups.push(
+      initial.slice(
+        Math.ceil((i * initial.length) / count),
+        Math.ceil(((i + 1) * initial.length) / count),
+      ),
+    );
   }
-  const conditional=qs.filter(q=>q.when)
-  if(conditional.length)groups.splice(1,0,conditional)
+  const conditional = qs.filter((q) => q.when);
+  if (conditional.length) groups.splice(1, 0, conditional);
   const rounds = groups.length;
   const current = groups[round] || [];
   const body = {
@@ -267,7 +290,18 @@ export default function Portal({ token }: { token: string }) {
                   Choose individual details across examples, or leave them open.
                   Click a preview to enlarge it.
                 </p>
-                <Concepts form={{...form,styles:[...form.styles].sort((a,b)=>Number(b===answers.branding)-Number(a===answers.branding))}} choices={choices} change={select} />
+                <Concepts
+                  form={{
+                    ...form,
+                    styles: [...form.styles].sort(
+                      (a, b) =>
+                        Number(b === answers.branding) -
+                        Number(a === answers.branding),
+                    ),
+                  }}
+                  choices={choices}
+                  change={select}
+                />
                 <label>
                   Other requirements or design feedback
                   <textarea
