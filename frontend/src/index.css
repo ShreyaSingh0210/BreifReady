@@ -5,7 +5,7 @@
 .entry,
 .opening {
   color-scheme: dark;
-  --cyan: #00e5ff;
+  --cyan: #89e5ff;
   --red: #e0123f;
   --bg: #05090b;
   --panel: #0b1619;
@@ -20,7 +20,7 @@
   --warning: color-mix(in srgb, var(--red) 12%, var(--panel));
   --heading: "Space Grotesk Variable", sans-serif;
   --shadow: 0 14px 48px #0003;
-  --glow: 0 0 22px #00e5ff25;
+  --glow: 0 0 22px #89e5ff25;
   --radius: 16px;
   --gap: 16px;
 }
@@ -662,7 +662,7 @@ h1 em,
   width: 32px;
   height: 36px;
   margin-right: 10px;
-  filter: drop-shadow(0 0 9px #00e5ff26);
+  filter: drop-shadow(0 0 9px #89e5ff26);
 }
 .mode {
   gap: 18px;
@@ -715,7 +715,7 @@ main:has(.request) {
   width: 37%;
   height: auto;
   color: var(--accent);
-  background: radial-gradient(ellipse closest-side, #00e5ff0d, transparent);
+  background: radial-gradient(ellipse closest-side, #89e5ff0d, transparent);
 }
 .request {
   max-width: none;

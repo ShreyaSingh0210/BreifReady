@@ -2,27 +2,12 @@ import { readFileSync } from "node:fs";
 const code = () =>
   readFileSync("../backend/.local/e2e/latest-code.txt", "utf8");
 import { test, expect } from "@playwright/test";
-test("panther plays once then signup and workspace lead to the client request", async ({
+test("full-screen panther appears then signup and workspace lead to the client request", async ({
   page,
 }) => {
   await page.goto("/");
-  const video = page.locator("video");
-  await expect(video).toBeVisible();
-  expect(
-    await video.evaluate(
-      (v: HTMLVideoElement) =>
-        v.muted && v.playsInline && !v.loop && v.playbackRate === 1,
-    ),
-  ).toBe(true);
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(0);
-  expect(
-    await video.evaluate((v: HTMLVideoElement) => [
-      v.videoWidth,
-      v.videoHeight,
-    ]),
-  ).toEqual([1920, 1080]);
+  await expect(page.locator(".cinema img")).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(0);
   await page.getByText("Create Project Brief").click();
   await page.getByText("Create an account").click();
   await page.getByLabel("Username").fill(`alex${Date.now()}`);
@@ -71,6 +56,8 @@ test("panther plays once then signup and workspace lead to the client request", 
 test("skip, login, logout and reduced motion on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
+  const screen = await page.locator(".cinema").boundingBox();
+  expect(screen).toMatchObject({ x: 0, y: 0, width: 360, height: 800 });
   await page.getByText("Skip").click();
   await page.getByText("Create Project Brief").click();
   await page.getByText("Log in", { exact: true }).click();
@@ -87,4 +74,39 @@ test("skip, login, logout and reduced motion on mobile", async ({ page }) => {
   await page.getByLabel("Log out").click();
   await expect(page.getByText("Create Project Brief")).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
+});
+test("intro and signup fit after phone rotation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator(".cinema img")).toBeVisible();
+    await expect(page.locator(".cinema img")).toBeInViewport({ ratio: 1 });
+    expect(await page.locator(".cinema").boundingBox()).toMatchObject({
+      x: 0,
+      y: 0,
+      width,
+      height,
+    });
+    await expect(page.locator("#create")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".brand")).toBeInViewport({ ratio: 1 });
+  }
+  await page.locator("#create").click();
+  await page.getByText("Create an account").click();
+  for (const [width, height] of [
+    [568, 320],
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });

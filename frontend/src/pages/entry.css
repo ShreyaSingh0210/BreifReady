@@ -6,59 +6,6 @@ main.entry {
   background: var(--bg);
   color: var(--ink);
 }
-main.opening {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  position: relative;
-  overflow: hidden;
-  background: #05090b;
-}
-.skip {
-  position: absolute;
-  right: 4%;
-  top: 3%;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
-}
-.skip:hover {
-  color: var(--cyan);
-}
-.cinema {
-  width: min(100%, 177.7778dvh);
-  aspect-ratio: 16/9;
-}
-.cinema > * {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.cta {
-  position: absolute;
-  top: calc(50% + min(12vw, 21dvh));
-  margin: 0;
-}
-.cta button {
-  box-shadow: 0 0 28px #00e5ff45;
-  min-height: 54px;
-  padding-inline: 28px;
-  font-size: 16px;
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.93);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cta button {
-    animation: reveal 0.35s ease-out;
-  }
-}
 .entry {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -230,25 +177,274 @@ main.opening {
   }
 }
 
-@media (max-width: 600px) and (orientation: portrait) {
-  .opening .cinema:has(img) {
-    width: 160%;
-    max-width: none;
+main.opening {
+  --cyan: #89e5ff;
+  --ink: #f2fbfa;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  background: #05090b;
+  color: #f2fbfa;
+}
+.opening .skip {
+  position: absolute;
+  right: max(4%, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 12px;
+  color: white;
+  background: transparent;
+  border: none;
+  text-shadow: 0 1px 6px black;
+}
+.cinema {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 20%, #0b222b, transparent 70%);
+}
+.cinema img {
+  position: absolute;
+  right: 0;
+  width: 62%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 23%;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+.cinema::after,
+.embers {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cinema::after {
+  background: radial-gradient(
+    ellipse at 69% 29%,
+    transparent 24%,
+    #05090b77 82%
+  );
+}
+.embers i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #effbff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 1px #89e5ff;
+  opacity: 0;
+}
+.opening .cta {
+  position: absolute;
+  left: 4%;
+  width: 42%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin: 0;
+}
+.opening .brand {
+  display: flex;
+  align-items: center;
+  font-size: min(6vw, 12dvh);
+  color: white;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.opening .brand b {
+  color: var(--cyan);
+}
+.opening .brand svg {
+  width: 1em;
+  height: 1.1em;
+  margin-right: 0.2em;
+}
+.opening .cta p {
+  color: #dfedef;
+  margin: 1rem 0 clamp(20px, 5dvh, 48px);
+  font-size: clamp(14px, 1.45vw, 24px);
+}
+.opening .cta > div:last-child {
+  min-height: 54px;
+}
+.opening .cta button {
+  background: linear-gradient(110deg, #e0f9ff, #89e5ff 55%, #55ceff);
+  color: #05090b;
+  box-shadow: 0 0 32px #89e5ff42;
+  min-height: 52px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+@media (orientation: portrait) {
+  .cinema img {
+    width: 100%;
+    object-position: 50% 12%;
+    mask-image: linear-gradient(#000 42%, transparent 78%);
   }
-  .opening {
-    grid-template-columns: 100%;
+  .cinema::after {
+    background: linear-gradient(transparent 42%, #05090b 78%);
   }
-  .cta {
-    top: calc(50% + 24vw);
+  .opening .cta {
+    top: auto;
+    transform: none;
+    bottom: max(9dvh, calc(env(safe-area-inset-bottom) + 16px));
+    left: 3%;
+    width: 94%;
+  }
+  .opening .brand {
+    font-size: min(12vw, 7dvh);
+  }
+  .opening .cta p {
+    font-size: clamp(13px, 4vw, 22px);
+    margin: 12px 0 4dvh;
   }
 }
-@media (max-height: 400px) {
-  .cta button {
-    min-height: 40px;
-    padding-block: 8px;
+@media (max-width: 600px) {
+  .access form,
+  .hub,
+  .hub .panel,
+  .desk .rail button,
+  .metrics > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .access input,
+  .hub input,
+  .hub textarea,
+  .hub select {
+    font-size: 16px;
+  }
+  .hub img,
+  .hub svg {
+    max-width: 100%;
+  }
+  .hub .row {
+    flex-wrap: wrap;
   }
 }
-.skip {
-  text-shadow: 0 1px 5px black;
-  font-weight: 600;
+@media (prefers-reduced-motion: no-preference) {
+  .opening:not(.ready) .cinema img {
+    animation: illuminate 2.4s ease-out both;
+  }
+  .opening:not(.ready) .embers i {
+    animation: drift 2.4s ease-out infinite;
+  }
+  .opening:not(.ready) .cta {
+    animation: brandIn 1s 0.95s both;
+  }
+  .opening.ready .cta button {
+    animation: arrive 0.35s ease-out;
+  }
+}
+@keyframes illuminate {
+  0% {
+    filter: brightness(0.08);
+  }
+  32% {
+    filter: brightness(0.55);
+  }
+  54% {
+    filter: brightness(1.35);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, -9vh);
+  }
+  45% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate(5vw, 13vh);
+    opacity: 0;
+  }
+}
+@keyframes brandIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.opening .brand b,
+.entry .brand b {
+  text-shadow:
+    0 0 18px #66cfff69,
+    0 0 48px #4daaff55;
+}
+.opening .brand svg {
+  filter: drop-shadow(0 0 9px #67ceff75);
+}
+.opening .cta button {
+  box-shadow:
+    inset 0 1px 1px white,
+    0 0 18px #7bdfff57,
+    0 0 50px #379eff42;
+}
+.embers i:nth-child(3n) {
+  width: 4px;
+  height: 4px;
+  filter: blur(1px);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .opening .cta {
+    left: max(3%, env(safe-area-inset-left));
+    width: 44%;
+  }
+  .opening .cta p {
+    font-size: clamp(12px, 1.9vw, 16px);
+    margin: 10px 0 20px;
+  }
+  .opening .cta button {
+    min-height: 46px;
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 36% 64%;
+  }
+  .entry .identity {
+    padding: 4vw;
+    align-self: stretch;
+  }
+  .entry .identity h1 {
+    font-size: clamp(19px, 3vw, 30px);
+    overflow-wrap: anywhere;
+  }
+  .entry .identity .brand {
+    font-size: 3.6vw;
+  }
+  .entry .access {
+    padding: 20px 5vw;
+  }
+  .access input,
+  .hub input,
+  .hub textarea,
+  .hub select {
+    font-size: 16px;
+  }
 }
