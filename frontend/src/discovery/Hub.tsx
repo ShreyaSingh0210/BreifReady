@@ -206,7 +206,7 @@ export default function Hub({ initial }: { initial: Account }) {
               useProject.setState({ showBrief: true, replyText: describe(c) });
               document.querySelector(".hub")?.scrollIntoView();
               say(
-                "Review the pasted answers below before matching. Demo mode requires explicit Q IDs.",
+                "Review the pasted answers below before matching them to your questions.",
               );
             }}
           >

@@ -271,7 +271,7 @@ export default function Entry() {
           {!reset && !workspace && (
             <>
               <Button variant="quiet" onClick={() => move("workspace")}>
-                Continue as demo guest
+                Continue as guest
               </Button>
             </>
           )}

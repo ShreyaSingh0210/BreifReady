@@ -62,7 +62,7 @@ test("skip, login, logout and reduced motion on mobile", async ({ page }) => {
   await page.getByText("Create Project Brief").click();
   await page.getByText("Log in", { exact: true }).click();
   await expect(page.getByRole("alert")).toBeVisible();
-  await page.getByText("Continue as demo guest").click();
+  await page.getByText("Continue as guest").click();
   await page.getByLabel("Workspace name").fill("Testing");
   await page.getByText("Create Workspace", { exact: true }).click();
   await expect(page.getByLabel("Client request")).toBeVisible();

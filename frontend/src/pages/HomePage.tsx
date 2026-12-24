@@ -134,10 +134,10 @@ export default function HomePage({
             analyze or review a project.
           </p>
           <p>
-            Live analysis may send text to external AI services. Demo mode uses
-            the sample without a model call. Browser storage keeps the theme and
-            demo workspace name. Account projects and saved conversations remain
-            on the server according to your workspace settings.
+            Live analysis sends project text to Groq or Cloudflare for
+            processing. Browser storage keeps the theme and guest workspace
+            name. Account projects and saved conversations remain on the server
+            according to your workspace settings.
           </p>
         </InfoDialog>
       </footer>
