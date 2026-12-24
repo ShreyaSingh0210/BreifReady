@@ -1,5 +1,6 @@
 """Private account and discovery actions. Public client calls never load owner views."""
 
+import base64
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ from email.message import EmailMessage
 from functools import lru_cache
 from typing import Literal
 
+import httpx
 from cryptography.fernet import Fernet
 from fastapi import APIRouter, Depends, Request, Response
 from pwdlib import PasswordHash
@@ -74,6 +76,9 @@ def rows(db, t, where):
 @lru_cache
 def box():
     key = os.getenv("BRIEFREADY_KEY")
+    secret = os.getenv("BRIEFREADY_SECRET")
+    if not key and secret:
+        key = base64.urlsafe_b64encode(hashlib.sha256(secret.encode()).digest())
     if not key:
         if production:
             fail("Workspace encryption is not configured.", 503)
@@ -112,6 +117,28 @@ def purge(db):
 
 
 def deliver(address, code):
+    api_key = os.getenv("BREVO_API_KEY")
+    if api_key:
+        sender = os.getenv("EMAIL_FROM")
+        if not sender:
+            fail("Email sender is not configured.", 503)
+        try:
+            result = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": api_key},
+                json={
+                    "sender": {"name": "BriefReady", "email": sender},
+                    "to": [{"email": address}],
+                    "subject": "Your BriefReady verification code",
+                    "textContent": f"Enter {code} in BriefReady within 10 minutes. Do not share this code. If you did not request it, ignore this email.",
+                },
+                timeout=12,
+                follow_redirects=False,
+            )
+            result.raise_for_status()
+        except httpx.HTTPError:
+            fail("Could not send a verification email. Please try again later.", 503)
+        return "Check your inbox and spam folder. Your code expires in 10 minutes."
     host = os.getenv("SMTP_HOST")
     if not host:
         if production:
@@ -161,7 +188,16 @@ def challenge(address, purpose):
                 id=key, digest=digest(key + code), attempts=0, expires=now() + 600
             )
         )
-    return {"notice": deliver(address, code)}
+    try:
+        return {"notice": deliver(address, code)}
+    except Exception:
+        with engine().begin() as db:
+            db.execute(
+                delete(codes).where(
+                    codes.c.id == key, codes.c.digest == digest(key + code)
+                )
+            )
+        raise
 
 
 def verify(purpose, code):

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: briefready-studio
+    runtime: python
+    repo: https://github.com/ShreyaSingh0210/BriefReady
+    branch: briefready/cloud-inference
+    region: oregon
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r backend/requirements.txt && cd frontend && npm ci --include=dev && npm run build
+    startCommand: cd backend && FRONTEND_ORIGIN=https://$RENDER_EXTERNAL_HOSTNAME python -m app.start
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: HOST
+        value: "0.0.0.0"
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: VITE_PUBLIC_DEMO
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: briefready-workspaces
+          property: connectionString
+      - key: BRIEFREADY_SECRET
+        generateValue: true
+databases:
+  - name: briefready-workspaces
+    region: oregon
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []

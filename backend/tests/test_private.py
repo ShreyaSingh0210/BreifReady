@@ -9,6 +9,7 @@ from app.routes import private
 def workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite:///" + str(tmp_path / "unit.db"))
     monkeypatch.delenv("SMTP_HOST", raising=False)
+    monkeypatch.delenv("BREVO_API_KEY", raising=False)
     monkeypatch.setattr(private, "local", tmp_path)
     private.engine.cache_clear()
     private.box.cache_clear()
@@ -133,3 +134,28 @@ def test_temporary_expiry(workspace, monkeypatch):
     monkeypatch.setattr(private, "now", lambda: future)
     post("login", "auth", email="owner@example.com", password="a test password")
     assert not post("load")["projects"][0]["conversations"]
+
+
+def test_https_delivery(workspace, monkeypatch):
+    post, _, _, _ = workspace
+    monkeypatch.setenv("BREVO_API_KEY", "test")
+    monkeypatch.setenv("EMAIL_FROM", "sender@example.com")
+    import httpx
+
+    sent = []
+
+    def send(url, **kwargs):
+        assert url == "https://api.brevo.com/v3/smtp/email"
+        sent.append(kwargs["json"])
+        return httpx.Response(201, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(private.httpx, "post", send)
+    result = post("reset", "auth", email="owner@example.com")
+    assert sent[0]["to"] == [{"email": "owner@example.com"}]
+    assert sent[0]["textContent"].split()[1] not in str(result)
+
+    def unavailable(*args, **kwargs):
+        raise httpx.ConnectTimeout("unavailable")
+
+    monkeypatch.setattr(private.httpx, "post", unavailable)
+    post("reset", "auth", email="owner@example.com", status=503)
