@@ -326,8 +326,11 @@ def auth(b: Auth, req: Request, res: Response):
     addr = (b.username or str(b.email)).lower()
     throttle("ip:" + req.client.host, 40)
     purpose = b.action + ":" + addr
+    # An email used as a login alias is not proof of mailbox ownership.
+    # Keep it outside the verified email and password-reset namespaces.
+    alias_signup = b.action == "register" and b.email and b.password and not b.code
     if b.action != "login":
-        if b.email:
+        if b.email and not alias_signup:
             if not b.code:
                 return challenge(addr, purpose)
             verify(purpose, b.code)
@@ -337,12 +340,17 @@ def auth(b: Auth, req: Request, res: Response):
     with engine().begin() as db:
         purge(db)
         u = row(db, accounts, accounts.c.email == addr)
+        if b.email and not u and b.action != "reset":
+            u = row(db, accounts, accounts.c.email == "alias:" + addr)
         if b.action == "register":
             if u:
                 if b.username:
                     fail("Username taken. Try another or log in.", 409)
                 fail("An account already exists. Sign in or reset your password.", 409)
             display_name = b.username or b.name.strip()
+            if alias_signup:
+                display_name = addr.split("@")[0][:100]
+                addr = "alias:" + addr
             if not display_name:
                 fail("Enter your name.", 400)
             owner = uid()
@@ -467,7 +475,7 @@ def overview(db, u):
     return {
         "name": u.name,
         "workspace": u.workspace,
-        "email": u.email,
+        "email": u.email.removeprefix("alias:"),
         "days": u.days,
         "briefs": u.briefs,
         "designs": u.designs,

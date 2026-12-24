@@ -99,12 +99,12 @@ export default function Entry() {
       return;
     }
     const identifier = email.trim();
-    const useEmail = reset || (!register && identifier.includes("@"));
+    const useEmail = reset || identifier.includes("@");
     if (useEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))
       return warn("Enter a valid email address.");
     if (!useEmail && !/^[A-Za-z0-9_]{3,30}$/.test(identifier))
       return warn(
-        "Use 3�30 letters, numbers or underscores for your username.",
+        "Enter an email or a username with 3 to 30 letters, numbers or underscores.",
       );
     const password = String(fields.get("password") || "");
     if ((register || notice) && password.length < 12)
@@ -160,7 +160,7 @@ export default function Entry() {
             {workspace
               ? "Name a workspace for your client’s brief. Only the name is remembered. Refreshing clears your work."
               : register
-                ? "Save your password. Username accounts have no email recovery."
+                ? "Use a username or email and a password of at least 12 characters. Save your password. Email recovery is unavailable."
                 : reset
                   ? "Password reset is for email accounts only."
                   : "Sign in to your private freelancer workspace."}
@@ -177,11 +177,7 @@ export default function Entry() {
           ) : (
             <>
               <label>
-                {register
-                  ? "Username"
-                  : reset
-                    ? "Email address"
-                    : "Username or email"}
+                {reset ? "Email address" : "Username or email"}
                 <input
                   name="username"
                   type={reset ? "email" : "text"}
@@ -190,13 +186,7 @@ export default function Entry() {
                   spellCheck={false}
                   value={email}
                   onChange={(e) => change(e.target.value)}
-                  placeholder={
-                    register
-                      ? "e.g. studio_north"
-                      : reset
-                        ? "name@example.com"
-                        : "Username or email"
-                  }
+                  placeholder={reset ? "name@example.com" : "Username or email"}
                 />
               </label>
               {notice && (

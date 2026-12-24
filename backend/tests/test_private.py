@@ -202,3 +202,21 @@ def test_username_signup_and_login(workspace):
     post("login", "auth", username="studio_one", password="wrong", status=401)
     post("login", "auth", username="studio_one", password=credentials["password"])
     assert post("load")["workspace"] == "My studio"
+
+
+def test_email_as_login_alias(workspace):
+    post, _, _, _ = workspace
+    data = dict(email="alex.test123@example.com", password="a test password")
+    post("register", "auth", **data)
+    assert post("load")["email"] == data["email"]
+    post("logout")
+    post("login", "auth", email=data["email"].upper(), password=data["password"])
+    assert post("load")["name"] == "alex.test123"
+    post("register", "auth", status=409, **data)
+    post(
+        "register",
+        "auth",
+        email="owner@example.com",
+        password=data["password"],
+        status=409,
+    )
