@@ -38,3 +38,5 @@ psycopg[binary]==3.3.11
 pwdlib[argon2]==0.4.2
 email-validator==2.4.0
 cryptography==51.0.1
+google-auth>=2.35.0
+requests>=2.32.0

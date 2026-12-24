@@ -133,3 +133,69 @@ def test_temporary_expiry(workspace, monkeypatch):
     monkeypatch.setattr(private, "now", lambda: future)
     post("login", "auth", email="owner@example.com", password="a test password")
     assert not post("load")["projects"][0]["conversations"]
+
+
+def test_google_auth(workspace, monkeypatch):
+    post, pid, _, _ = workspace
+    post("logout")
+
+    # Missing server config returns 503
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    client = TestClient(app, headers={"X-BriefReady": "1"})
+    r = client.post("/api/private/auth/google", json={"credential": "tok"})
+    assert r.status_code == 503
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
+
+    # Invalid token returns 401
+    def bad_token(credential, client_id):
+        raise ValueError("Invalid token")
+
+    monkeypatch.setattr(private, "verify_google_token", bad_token)
+    r = client.post("/api/private/auth/google", json={"credential": "bad"})
+    assert r.status_code == 401
+
+    # Unverified email returns 403
+    monkeypatch.setattr(
+        private,
+        "verify_google_token",
+        lambda c, cid: {"email": "new@example.com", "email_verified": False},
+    )
+    r = client.post("/api/private/auth/google", json={"credential": "unverified"})
+    assert r.status_code == 403
+
+    # Valid token for new account creates user & sets session cookie
+    monkeypatch.setattr(
+        private,
+        "verify_google_token",
+        lambda c, cid: {
+            "email": "googleuser@example.com",
+            "name": "Google User",
+            "email_verified": True,
+        },
+    )
+    r = client.post(
+        "/api/private/auth/google", json={"credential": "valid-new", "remember": True}
+    )
+    assert r.status_code == 200 and r.json() == {"authenticated": True}
+    loaded = client.post("/api/private/workspace", json={"action": "load"})
+    assert loaded.status_code == 200
+    assert loaded.json()["email"] == "googleuser@example.com"
+    assert loaded.json()["name"] == "Google User"
+    assert loaded.json()["projects"] == []
+
+    # Valid token for existing owner logs into their existing workspace
+    monkeypatch.setattr(
+        private,
+        "verify_google_token",
+        lambda c, cid: {
+            "email": "OWNER@example.com",
+            "name": "Owner",
+            "email_verified": True,
+        },
+    )
+    r = client.post("/api/private/auth/google", json={"credential": "valid-owner"})
+    assert r.status_code == 200
+    loaded = client.post("/api/private/workspace", json={"action": "load"})
+    assert loaded.status_code == 200
+    assert loaded.json()["projects"][0]["id"] == pid

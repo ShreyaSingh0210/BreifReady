@@ -6,6 +6,7 @@ import App from "../App";
 import Opening from "./Opening";
 import Logo from "../components/layout/Logo";
 import { Button } from "../components/common/Controls";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton";
 import { initializeTheme } from "../components/layout/Navbar";
 import { Workspace } from "../workspace";
 import "./entry.css";
@@ -113,6 +114,20 @@ export default function Entry() {
         tell(result.notice);
         return;
       }
+      initializeTheme();
+      setAccount(await load());
+    } catch (e) {
+      warn((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function handleGoogleCredential(credential: string) {
+    if (busy) return;
+    wait(true);
+    warn("");
+    try {
+      await api("auth/google", { credential, remember });
       initializeTheme();
       setAccount(await load());
     } catch (e) {
@@ -276,15 +291,13 @@ export default function Entry() {
           </Button>
           {!reset && !workspace && (
             <>
-              <Button
-                onClick={() =>
-                  warn(
-                    "Google sign-in isn’t connected. Use email or continue as a guest.",
-                  )
+              <GoogleSignInButton
+                disabled={busy}
+                onCredential={(credential) =>
+                  void handleGoogleCredential(credential)
                 }
-              >
-                Continue with Google
-              </Button>
+                onError={warn}
+              />
               <Button variant="quiet" onClick={() => move("workspace")}>
                 Continue as demo guest
               </Button>

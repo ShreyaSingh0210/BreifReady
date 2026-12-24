@@ -280,6 +280,71 @@ def auth(b: Auth, req: Request, res: Response):
         return {"authenticated": True}
 
 
+class GoogleAuth(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_max_length=4096)
+    credential: str = Field(min_length=1, max_length=4096)
+    remember: bool = False
+
+
+def verify_google_token(credential: str, client_id: str) -> dict:
+    from google.auth.transport import requests as google_requests
+    from google.oauth2 import id_token
+
+    return id_token.verify_oauth2_token(
+        credential, google_requests.Request(), client_id
+    )
+
+
+@router.post("/auth/google")
+def auth_google(b: GoogleAuth, req: Request, res: Response):
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not client_id:
+        fail("Google sign-in is not configured on the server.", 503)
+    throttle("ip:" + req.client.host, 40)
+    try:
+        info = verify_google_token(b.credential, client_id)
+    except ValueError:
+        fail("Invalid or expired Google sign-in token.", 401)
+    if not info.get("email_verified") or not info.get("email"):
+        fail("Google account email is not verified.", 403)
+    addr = str(info["email"]).strip().lower()
+    name = (str(info.get("name") or "").strip() or addr.split("@")[0])[:100]
+    throttle("account:" + addr, 12)
+    with engine().begin() as db:
+        purge(db)
+        u = row(db, accounts, accounts.c.email == addr)
+        if not u:
+            owner = uid()
+            db.execute(
+                insert(accounts).values(
+                    id=owner,
+                    email=addr,
+                    name=name,
+                    password=passwords.hash(secrets.token_urlsafe(32)),
+                    days=0,
+                    briefs=False,
+                    designs=False,
+                    workspace="",
+                )
+            )
+        else:
+            owner = u.id
+        token = uid()
+        ttl = 86400 * 7 if b.remember else 43200
+        db.execute(
+            insert(sessions).values(id=digest(token), owner=owner, expires=now() + ttl)
+        )
+        res.set_cookie(
+            cookie,
+            token,
+            httponly=True,
+            secure=production,
+            samesite="strict",
+            max_age=ttl if b.remember else None,
+        )
+        return {"authenticated": True}
+
+
 class Edited(Input):
     id: str = Field(min_length=1, max_length=40)
     label: str = Field(min_length=3, max_length=200)

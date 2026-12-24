@@ -2,7 +2,7 @@ services:
   - type: web
     name: briefready-api
     runtime: python
-    plan: starter # paid: free services block SMTP email
+    plan: free # Google Sign-In works without SMTP email
     rootDir: backend
     autoDeployTrigger: "off"
     buildCommand: python -m pip install -r requirements.txt && python -m pip check
@@ -24,6 +24,8 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: BRIEFREADY_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GROQ_API_KEY
         sync: false
