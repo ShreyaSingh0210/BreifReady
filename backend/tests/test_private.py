@@ -186,3 +186,19 @@ def test_google_ticket(workspace, monkeypatch):
         httpx.Client, "get", lambda *a, **kw: httpx.Response(200, text="sent")
     )
     assert "inbox" in private.deliver("owner@example.com", "00112233")
+
+
+def test_username_signup_and_login(workspace):
+    post, _, _, _ = workspace
+    credentials = dict(username="Studio_One", password="a test password")
+    post("register", "auth", username="bad@email.com", status=422)
+    post("register", "auth", username="studio", password="short", status=400)
+    post("register", "auth", **credentials)
+    post("profile", title="My studio", name="Alex")
+    post("logout")
+    post("load", status=401)
+    post("register", "auth", status=409, **credentials)
+    post("reset", "auth", status=400, **credentials)
+    post("login", "auth", username="studio_one", password="wrong", status=401)
+    post("login", "auth", username="studio_one", password=credentials["password"])
+    assert post("load")["workspace"] == "My studio"

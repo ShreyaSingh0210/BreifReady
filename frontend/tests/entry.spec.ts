@@ -25,14 +25,9 @@ test("panther plays once then signup and workspace lead to the client request", 
   ).toEqual([1920, 1080]);
   await page.getByText("Create Project Brief").click();
   await page.getByText("Create an account").click();
-  await page.getByLabel("Full name").fill("Alex");
-  await page.getByLabel("Email address").fill(`alex${Date.now()}@example.com`);
+  await page.getByLabel("Username").fill(`alex${Date.now()}`);
   await page.getByLabel("Password", { exact: true }).fill("sample-testing-123");
-  await page.getByLabel("Confirm password").fill("sample-testing-123");
   await page.getByText("Create account", { exact: true }).click();
-  await page.getByLabel("Verification code").waitFor();
-  await page.getByLabel("Verification code").fill(code());
-  await page.getByText("Verify account").click();
   await page.getByLabel("Save conversation history").selectOption("7");
   await page.getByLabel("Workspace name").fill("Studio North");
   await page.getByText("Create Workspace", { exact: true }).click();

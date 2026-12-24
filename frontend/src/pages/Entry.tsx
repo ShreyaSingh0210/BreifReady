@@ -29,7 +29,7 @@ export default function Entry() {
   const [visible, show] = useState(false);
   const [error, warn] = useState("");
   const [email, change] = useState("");
-  const [name, rename] = useState("");
+
   const [account, setAccount] = useState<Account>();
   const [notice, tell] = useState(""),
     [code, enter] = useState(""),
@@ -45,6 +45,7 @@ export default function Entry() {
     tell("");
     enter("");
     show(false);
+    if (next === "register" || next === "reset") change("");
     go(next);
     window.scrollTo(0, 0);
   }
@@ -97,15 +98,18 @@ export default function Entry() {
       activate(title);
       return;
     }
-    if (register && !name.trim()) return warn("Enter your full name.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    const identifier = email.trim();
+    const useEmail = reset || (!register && identifier.includes("@"));
+    if (useEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))
       return warn("Enter a valid email address.");
+    if (!useEmail && !/^[A-Za-z0-9_]{3,30}$/.test(identifier))
+      return warn(
+        "Use 3�30 letters, numbers or underscores for your username.",
+      );
     const password = String(fields.get("password") || "");
     if ((register || notice) && password.length < 12)
       return warn("Use at least 12 characters.");
     if (!reset && !password) return warn("Enter your password.");
-    if (register && password !== fields.get("confirm"))
-      return warn("Passwords do not match.");
     if (notice && !code.trim()) return warn("Enter your verification code.");
     if (busy) return;
     wait(true);
@@ -113,10 +117,9 @@ export default function Entry() {
     try {
       const result = await api<{ notice?: string }>("auth", {
         action: step,
-        email: email.trim(),
-        name,
+        ...(useEmail ? { email: identifier } : { username: identifier }),
         remember,
-        ...(notice || step === "login" ? { password, code: code.trim() } : {}),
+        ...(notice || !reset ? { password, code: code.trim() } : {}),
       });
       if (result.notice) {
         tell(result.notice);
@@ -156,7 +159,11 @@ export default function Entry() {
           <p>
             {workspace
               ? "Name a workspace for your client’s brief. Only the name is remembered. Refreshing clears your work."
-              : "Access your private freelancer workspace with your email."}
+              : register
+                ? "Save your password. Username accounts have no email recovery."
+                : reset
+                  ? "Password reset is for email accounts only."
+                  : "Sign in to your private freelancer workspace."}
           </p>
           {workspace ? (
             <label>
@@ -165,31 +172,31 @@ export default function Entry() {
                 name="workspace"
                 maxLength={60}
                 placeholder="e.g. Studio North"
-                defaultValue={
-                  name.trim() ? name.trim().split(" ")[0] + "’s workspace" : ""
-                }
               />
             </label>
           ) : (
             <>
-              {register && (
-                <label>
-                  Full name
-                  <input
-                    value={name}
-                    onChange={(e) => rename(e.target.value)}
-                    placeholder="Your full name"
-                  />
-                </label>
-              )}
               <label>
-                Email address
+                {register
+                  ? "Username"
+                  : reset
+                    ? "Email address"
+                    : "Username or email"}
                 <input
-                  type="email"
-                  autoComplete="off"
+                  name="username"
+                  type={reset ? "email" : "text"}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => change(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder={
+                    register
+                      ? "e.g. studio_north"
+                      : reset
+                        ? "name@example.com"
+                        : "Username or email"
+                  }
                 />
               </label>
               {notice && (
@@ -219,7 +226,9 @@ export default function Entry() {
                             ? "Your password"
                             : "At least 12 characters"
                         }
-                        autoComplete="off"
+                        autoComplete={
+                          step === "login" ? "current-password" : "new-password"
+                        }
                       />
                       <Button
                         variant="quiet"
@@ -230,16 +239,6 @@ export default function Entry() {
                       </Button>
                     </div>
                   </div>
-                  {register && (
-                    <label>
-                      Confirm password
-                      <input
-                        name="confirm"
-                        type={visible ? "text" : "password"}
-                        autoComplete="off"
-                      />
-                    </label>
-                  )}
                   <div className="row">
                     <label className="remember">
                       <input
@@ -273,11 +272,7 @@ export default function Entry() {
                 "Send reset code"
               )
             ) : register ? (
-              notice ? (
-                "Verify account"
-              ) : (
-                "Create account"
-              )
+              "Create account"
             ) : (
               "Log in"
             )}
@@ -285,15 +280,6 @@ export default function Entry() {
           </Button>
           {!reset && !workspace && (
             <>
-              <Button
-                onClick={() =>
-                  warn(
-                    "Google sign-in isn’t connected. Use email or continue as a guest.",
-                  )
-                }
-              >
-                Continue with Google
-              </Button>
               <Button variant="quiet" onClick={() => move("workspace")}>
                 Continue as demo guest
               </Button>

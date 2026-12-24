@@ -307,7 +307,8 @@ class Input(BaseModel):
 
 class Auth(Input):
     action: Literal["register", "login", "reset"]
-    email: EmailStr
+    email: EmailStr | None = None
+    username: str | None = Field(None, pattern=r"^[a-zA-Z0-9_]{3,30}$")
     name: str = Field("", max_length=100)
     password: str = ""
     code: str = ""
@@ -316,13 +317,20 @@ class Auth(Input):
 
 @router.post("/auth")
 def auth(b: Auth, req: Request, res: Response):
-    addr = str(b.email).lower()
+    if (b.email is None) == (b.username is None):
+        fail("Enter a username or email address.", 400)
+    # The unique login column also holds handles. No handle can contain @,
+    # so it cannot claim an email identity or receive an email reset.
+    if b.username and b.action == "reset":
+        fail("Username accounts cannot use email recovery.", 400)
+    addr = (b.username or str(b.email)).lower()
     throttle("ip:" + req.client.host, 40)
     purpose = b.action + ":" + addr
     if b.action != "login":
-        if not b.code:
-            return challenge(addr, purpose)
-        verify(purpose, b.code)
+        if b.email:
+            if not b.code:
+                return challenge(addr, purpose)
+            verify(purpose, b.code)
         if len(b.password) < 12:
             fail("Use at least 12 characters.", 400)
     throttle("account:" + addr, 12)
@@ -331,15 +339,18 @@ def auth(b: Auth, req: Request, res: Response):
         u = row(db, accounts, accounts.c.email == addr)
         if b.action == "register":
             if u:
+                if b.username:
+                    fail("Username taken. Try another or log in.", 409)
                 fail("An account already exists. Sign in or reset your password.", 409)
-            if not b.name.strip():
+            display_name = b.username or b.name.strip()
+            if not display_name:
                 fail("Enter your name.", 400)
             owner = uid()
             db.execute(
                 insert(accounts).values(
                     id=owner,
                     email=addr,
-                    name=b.name.strip(),
+                    name=display_name,
                     password=passwords.hash(b.password),
                     days=0,
                     briefs=False,
