@@ -116,7 +116,68 @@ def purge(db):
     db.execute(delete(links).where(links.c.expires <= now()))
 
 
+class MailTicket(BaseModel):
+    ticket: str = Field(min_length=43, max_length=43)
+    email: EmailStr
+    code: str = Field(pattern=r"^[0-9]{8}$")
+
+
+@router.post("/mail/confirm")
+def confirm_mail(b: MailTicket):
+    # The public script cannot choose its own recipients or messages.
+    with engine().begin() as db:
+        accepted = db.execute(
+            delete(codes).where(
+                codes.c.id == digest("mail:" + b.ticket),
+                codes.c.digest == digest(b.ticket + "|" + str(b.email) + "|" + b.code),
+                codes.c.expires > now(),
+            )
+        ).rowcount
+    if accepted != 1:
+        fail()
+    return {"accepted": True}
+
+
+def google_mail(url, address, code):
+    if not url.startswith("https://script.google.com/macros/s/") or not url.endswith(
+        "/exec"
+    ):
+        fail("Check email configuration.", 503)
+    throttle("google-mail-global", 12)
+    ticket = uid()
+    key = digest("mail:" + ticket)
+    with engine().begin() as db:
+        db.execute(
+            insert(codes).values(
+                id=key,
+                digest=digest(ticket + "|" + address + "|" + code),
+                expires=now() + 60,
+                attempts=0,
+            )
+        )
+    try:
+        with httpx.Client(timeout=16, follow_redirects=False) as client:
+            response = client.post(
+                url, json={"ticket": ticket, "email": address, "code": code}
+            )
+            location = response.headers.get("location", "")
+            if response.status_code in (302, 303) and location.startswith(
+                "https://script.googleusercontent.com/"
+            ):
+                response = client.get(location, timeout=6)
+            if response.status_code != 200 or response.text.strip() != "sent":
+                fail("Verification email could not be sent. Try again later.", 503)
+    except httpx.HTTPError:
+        fail("Email service unavailable. Please retry.", 503)
+    finally:
+        with engine().begin() as db:
+            db.execute(delete(codes).where(codes.c.id == key))
+    return "Check your inbox and spam folder. Your code expires in 10 minutes."
+
+
 def deliver(address, code):
+    if url := os.getenv("GOOGLE_MAIL_URL"):
+        return google_mail(url, address, code)
     api_key = os.getenv("BREVO_API_KEY")
     if api_key:
         sender = os.getenv("EMAIL_FROM")

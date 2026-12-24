@@ -8,6 +8,7 @@ from app.routes import private
 @pytest.fixture()
 def workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite:///" + str(tmp_path / "unit.db"))
+    monkeypatch.delenv("GOOGLE_MAIL_URL", raising=False)
     monkeypatch.delenv("SMTP_HOST", raising=False)
     monkeypatch.delenv("BREVO_API_KEY", raising=False)
     monkeypatch.setattr(private, "local", tmp_path)
@@ -159,3 +160,29 @@ def test_https_delivery(workspace, monkeypatch):
 
     monkeypatch.setattr(private.httpx, "post", unavailable)
     post("reset", "auth", email="owner@example.com", status=503)
+
+
+def test_google_ticket(workspace, monkeypatch):
+    import httpx
+
+    url = "https://script.google.com/macros/s/mock/exec"
+    monkeypatch.setenv("GOOGLE_MAIL_URL", url)
+
+    def send(self, target, json):
+        assert target == url
+        with pytest.raises(private.Failure):
+            private.confirm_mail(
+                private.MailTicket(**{**json, "email": "other@example.com"})
+            )
+        assert private.confirm_mail(private.MailTicket(**json))["accepted"]
+        with pytest.raises(private.Failure):
+            private.confirm_mail(private.MailTicket(**json))
+        return httpx.Response(
+            302, headers={"location": "https://script.googleusercontent.com/result"}
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", send)
+    monkeypatch.setattr(
+        httpx.Client, "get", lambda *a, **kw: httpx.Response(200, text="sent")
+    )
+    assert "inbox" in private.deliver("owner@example.com", "00112233")
