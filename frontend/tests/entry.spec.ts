@@ -2,11 +2,15 @@ import { readFileSync } from "node:fs";
 const code = () =>
   readFileSync("../backend/.local/e2e/latest-code.txt", "utf8");
 import { test, expect } from "@playwright/test";
-test("full-screen panther appears then signup and workspace lead to the client request", async ({
+test("galaxy documents orbit and rotate then signup and workspace lead to the client request", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".cinema img")).toBeVisible();
+  await expect(page.locator(".orbitPaper")).toHaveCount(12);
+  const sheet = page.locator(".orbitPaper").first();
+  const pose = () => sheet.evaluate((el) => getComputedStyle(el).transform);
+  const firstPose = await pose();
+  await expect.poll(pose).not.toBe(firstPose);
   await expect(page.locator("video")).toHaveCount(0);
   await page.getByText("Create Project Brief").click();
   await page.getByText("Create an account").click();
@@ -85,8 +89,10 @@ test("intro and signup fit after phone rotation", async ({ page }) => {
     [568, 320],
   ]) {
     await page.setViewportSize({ width, height });
-    await expect(page.locator(".cinema img")).toBeVisible();
-    await expect(page.locator(".cinema img")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".orbitPaper")).toHaveCount(12);
+    await expect(page.locator(".orbitPaper").last()).toBeInViewport({
+      ratio: 1,
+    });
     expect(await page.locator(".cinema").boundingBox()).toMatchObject({
       x: 0,
       y: 0,

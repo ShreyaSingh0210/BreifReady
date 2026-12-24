@@ -207,44 +207,91 @@ main.opening {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse at 50% 20%, #0b222b, transparent 70%);
-}
-.cinema img {
-  position: absolute;
-  right: 0;
-  width: 62%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 23%;
-  mask-image: linear-gradient(90deg, transparent, #000 28%);
-}
-.cinema::after,
-.embers {
-  content: "";
-  position: absolute;
-  inset: 0;
+
+  overflow: hidden;
+  background: #01040b;
   pointer-events: none;
 }
-.cinema::after {
-  background: radial-gradient(
-    ellipse at 69% 29%,
-    transparent 24%,
-    #05090b77 82%
-  );
-}
-.embers i {
+.starfield {
   position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #effbff;
-  border-radius: 50%;
-  box-shadow: 0 0 8px 1px #89e5ff;
-  opacity: 0;
+  left: 50%;
+  top: 50%;
+  width: 145vmax;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, #ffffff 0%, #98dcff66 3%, transparent 12%),
+    url("/galaxy.png") center/cover;
+}
+.dust {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 20% 15%, white, transparent),
+    radial-gradient(1.5px 1.5px at 72% 67%, #94dbff, transparent),
+    radial-gradient(1px 1px at 42% 83%, #ecf9ff, transparent);
+  background-size:
+    109px 139px,
+    193px 153px,
+    79px 101px;
+}
+.orbitPaper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200px;
+  height: 264px;
+  border-radius: 5px;
+  color: #192b40;
+  background: linear-gradient(
+    115deg,
+    #fffef3,
+    #f7edd5 54%,
+    #fff9eb 81%,
+    #eadaba
+  );
+  box-shadow:
+    0 2px 0 #cabca3,
+    0 5px 14px #02081466,
+    0 15px 45px #00071755,
+    0 0 28px #aadfff4a;
+}
+.orbitPaper svg {
+  fill: currentColor;
+  font-family: var(--heading);
+  width: 100%;
+  height: 100%;
+}
+.orbitPaper::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(
+    45deg,
+    #d8c49e,
+    #fff9e9 49%,
+    #c6bba0 51%,
+    #f9edd4
+  );
+  border-radius: 0 4px 0 5px;
+  box-shadow: -2px 3px 5px #30271026;
+}
+.opening:not(.ready) .orbitPaper {
+  will-change: transform;
+}
+.opening .cta::before {
+  content: "";
+  position: absolute;
+  inset: -35% -18%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #010611db, transparent 72%);
 }
 .opening .cta {
   position: absolute;
-  left: 4%;
-  width: 42%;
+  left: 6%;
+  width: 44%;
   top: 50%;
   transform: translateY(-50%);
   display: grid;
@@ -285,18 +332,9 @@ main.opening {
   font-size: 16px;
 }
 @media (orientation: portrait) {
-  .cinema img {
-    width: 100%;
-    object-position: 50% 12%;
-    mask-image: linear-gradient(#000 42%, transparent 78%);
-  }
-  .cinema::after {
-    background: linear-gradient(transparent 42%, #05090b 78%);
-  }
   .opening .cta {
-    top: auto;
-    transform: none;
-    bottom: max(9dvh, calc(env(safe-area-inset-bottom) + 16px));
+    top: 70%;
+    transform: translateY(-50%);
     left: 3%;
     width: 94%;
   }
@@ -333,53 +371,36 @@ main.opening {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .opening:not(.ready) .cinema img {
-    animation: illuminate 2.4s ease-out both;
-  }
-  .opening:not(.ready) .embers i {
-    animation: drift 2.4s ease-out infinite;
+  .opening:not(.ready) .dust {
+    animation: stardust 4.12s ease-out both;
   }
   .opening:not(.ready) .cta {
-    animation: brandIn 1s 0.95s both;
+    animation: brandIn 0.82s 3.27s both;
   }
   .opening.ready .cta button {
-    animation: arrive 0.35s ease-out;
+    animation: arrive 0.38s ease-out;
   }
 }
-@keyframes illuminate {
-  0% {
-    filter: brightness(0.08);
+@keyframes stardust {
+  from {
+    transform: rotate(-32deg) scale(0.8);
+    opacity: 0.4;
   }
-  32% {
-    filter: brightness(0.55);
-  }
-  54% {
-    filter: brightness(1.35);
-  }
-  100% {
-    filter: brightness(1);
-  }
-}
-@keyframes drift {
-  0% {
-    transform: translate(0, -9vh);
-  }
-  45% {
-    opacity: 0.82;
-  }
-  100% {
-    transform: translate(5vw, 13vh);
-    opacity: 0;
+  to {
+    transform: rotate(0);
+    opacity: 1;
   }
 }
 @keyframes brandIn {
   from {
     opacity: 0;
-    clip-path: inset(0 100% 0 0);
+    filter: blur(12px);
+    translate: 10% 0;
   }
   to {
     opacity: 1;
-    clip-path: inset(0);
+    filter: none;
+    translate: 0;
   }
 }
 @keyframes arrive {
@@ -403,11 +424,6 @@ main.opening {
     inset 0 1px 1px white,
     0 0 18px #7bdfff57,
     0 0 50px #379eff42;
-}
-.embers i:nth-child(3n) {
-  width: 4px;
-  height: 4px;
-  filter: blur(1px);
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .opening .cta {
