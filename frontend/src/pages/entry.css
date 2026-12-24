@@ -240,43 +240,52 @@ main.opening {
   top: 50%;
   width: 200px;
   height: 264px;
-  border-radius: 5px;
-  color: #192b40;
-  background: linear-gradient(
-    115deg,
-    #fffef3,
-    #f7edd5 54%,
-    #fff9eb 81%,
-    #eadaba
-  );
-  box-shadow:
-    0 2px 0 #cabca3,
-    0 5px 14px #02081466,
-    0 15px 45px #00071755,
-    0 0 28px #aadfff4a;
-}
-.orbitPaper svg {
-  fill: currentColor;
+  transform-style: preserve-3d;
+  color: #172538;
   font-family: var(--heading);
-  width: 100%;
-  height: 100%;
 }
-.orbitPaper::after {
+.orbitPaper::before {
   content: "";
   position: absolute;
-  right: 0;
+  inset: 3% 2%;
+  transform: translateZ(-36px);
+  box-shadow:
+    0 12px 28px #000b,
+    0 0 40px #7eceff38;
+}
+.paperBand {
+  position: absolute;
   top: 0;
-  width: 26px;
-  height: 26px;
+  left: 0;
+  width: 200px;
+  height: 34px;
+  transform-origin: 50% 0;
+  border-inline: 0.5px solid #d6cbb2;
+}
+.paperBand svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+}
+.paperBand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-    45deg,
-    #d8c49e,
-    #fff9e9 49%,
-    #c6bba0 51%,
-    #f9edd4
+    var(--light),
+    rgb(32 47 81 / var(--shade)),
+    transparent 52%,
+    #fffadd30
   );
-  border-radius: 0 4px 0 5px;
-  box-shadow: -2px 3px 5px #30271026;
+}
+.paperBand:nth-of-type(1) {
+  clip-path: polygon(0 0, 86% 0, 100% 82%, 100% 100%, 0 100%);
+}
+.paperBand:last-child {
+  box-shadow:
+    0 1px 0 #bcb29f,
+    0 2px 0 #eee2bf;
 }
 .opening:not(.ready) .orbitPaper {
   will-change: transform;
@@ -372,10 +381,10 @@ main.opening {
 }
 @media (prefers-reduced-motion: no-preference) {
   .opening:not(.ready) .dust {
-    animation: stardust 4.12s ease-out both;
+    animation: stardust var(--duration) ease-out both;
   }
   .opening:not(.ready) .cta {
-    animation: brandIn 0.82s 3.27s both;
+    animation: brandIn 1.04s calc(var(--duration) - 1.06s) both;
   }
   .opening.ready .cta button {
     animation: arrive 0.38s ease-out;
